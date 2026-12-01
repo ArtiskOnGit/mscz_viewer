@@ -2,7 +2,30 @@
 
 **Lecteur de partitions MuseScore pour musiciens en répétition et en concert**, sur **Android** et sur **iPhone** (application web installable, aussi utilisable dans tout navigateur), **100 % hors ligne**. Interface en anglais et en français (selon la langue de l'appareil, ou au choix dans les paramètres).
 
-> 🟢 **Statut : phase 2 terminée (2026-11-25).** L'application Android fonctionne (APK de debug produit par la CI) et a été essayée sur un vrai téléphone ([retours](docs/TESTS_APPAREIL.md)). Prochaine étape : phase 3 (traduction française, finitions, publication). Voir la [roadmap](ROADMAP.md).
+> 🟢 **Statut : phase 3 en cours.** Application Android et application web utilisables au quotidien (dernière version dans les [Releases](https://github.com/ArtiskOnGit/mscz_viewer/releases/latest)), essayées sur de vrais téléphones ([retours](docs/TESTS_APPAREIL.md)). Historique des versions : [CHANGELOG](CHANGELOG.md). Prochaine étape : publication sur le Play Store. Voir la [roadmap](ROADMAP.md).
+
+## Installation
+
+### Android (APK)
+
+**Le plus simple :** télécharger le fichier `pupitre-vX.Y.Z.apk` de la dernière version dans les [**Releases**](https://github.com/ArtiskOnGit/mscz_viewer/releases/latest), directement depuis le téléphone, puis l'ouvrir (autoriser l'installation d'applications depuis cette source).
+
+Les APK sont signés avec une **clé fixe** (secret `ANDROID_DEBUG_KEYSTORE_B64`, ADR-016) : une nouvelle version s'installe par-dessus la précédente sans perdre les partitions. Depuis la **v0.7.1** la signature est réellement fixe (empreinte `439dc7dd…`, affichée dans le journal de la CI) : en venant d'une version antérieure, il faut désinstaller **une dernière fois**. Ce sont encore des versions de test (signature « debug ») ; la publication sur le Play Store est en préparation.
+
+L'APK s'enregistre pour **« Ouvrir avec… »** et **« Partager »** : toucher un `.mscz` dans un gestionnaire de fichiers (y compris Samsung « Mes fichiers ») ou une pièce jointe l'importe et l'ouvre directement.
+
+### iPhone et navigateurs (application web)
+
+Pupitre est aussi publié comme **application web installable** (PWA, [ADR-027](docs/DECISIONS.md)) : **https://artiskongit.github.io/mscz_viewer/**. Elle fonctionne **hors ligne** une fois installée, et dans tout navigateur récent (ordinateur, tablette, Android).
+
+1. Sur l'iPhone, ouvrir **https://artiskongit.github.io/mscz_viewer/** dans **Safari** (iOS 16.4 ou plus récent conseillé).
+2. Toucher **Partager** (carré avec une flèche), puis **« Sur l'écran d'accueil »**, puis **Ajouter**.
+3. Ouvrir **Pupitre depuis l'écran d'accueil**, **en ligne** (Wi-Fi conseillé) : l'application télécharge tout ce qu'il lui faut pour fonctionner sans réseau (≈ 44 Mo : moteur d'import, rendu, banque de sons). Suivi dans **Paramètres → Stockage → Utilisation hors ligne** : attendre **« Prêt »** avant de partir en répétition.
+4. Importer les partitions avec le bouton **+** (application **Fichiers** : iCloud Drive, « Sur mon iPhone », pièces jointes enregistrées…).
+
+À savoir : l'application installée a **son propre stockage**, séparé de Safari (importer les partitions depuis l'application de l'écran d'accueil). « Ouvrir avec » / « Partager vers » et le verrouillage de l'orientation n'existent que dans l'application Android. Les nouvelles versions se téléchargent toutes seules ; un message **« Nouvelle version disponible — Recharger »** les applique.
+
+Sur un ordinateur ou un téléphone Android, Chrome et Edge proposent aussi d'**installer** l'application (icône dans la barre d'adresse ou menu « Installer l'application »).
 
 ## Ce que fait l'application
 
@@ -46,6 +69,7 @@ Détails et justification : voir la documentation ci-dessous.
 | Document | Contenu |
 |---|---|
 | [ROADMAP.md](ROADMAP.md) | Phases, état d'avancement, risques |
+| [CHANGELOG.md](CHANGELOG.md) | Historique des versions (détail de la série 0.12.1 → 0.12.4) |
 | [docs/SPECIFICATIONS_FONCTIONNELLES.md](docs/SPECIFICATIONS_FONCTIONNELLES.md) | Écrans, fonctions, ergonomie, paramètres, récits utilisateurs (avec l'état réel de chaque fonction) |
 | [docs/SPECIFICATIONS_TECHNIQUES.md](docs/SPECIFICATIONS_TECHNIQUES.md) | Architecture, modèle de données, pipelines d'import, de rendu et de défilement, tests, CI |
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Décisions d'architecture (ADR), réponses de cadrage et questions encore ouvertes |
@@ -114,38 +138,6 @@ Merci aux projets open source sur lesquels Pupitre repose. Les licences sont aus
 
 *MuseScore est une marque de ses propriétaires respectifs. Ce projet n'est ni affilié à MuseScore ni approuvé par MuseScore.*
 
-## Installer sur iPhone (application web)
-
-Pupitre est aussi publié comme **application web installable** (PWA, [ADR-027](docs/DECISIONS.md)) : **https://artiskongit.github.io/mscz_viewer/**. Elle fonctionne **hors ligne** une fois installée, et dans tout navigateur récent (ordinateur, tablette, Android).
-
-1. Sur l'iPhone, ouvrir **https://artiskongit.github.io/mscz_viewer/** dans **Safari** (iOS 16.4 ou plus récent conseillé).
-2. Toucher **Partager** (carré avec une flèche), puis **« Sur l'écran d'accueil »**, puis **Ajouter**.
-3. Ouvrir **Pupitre depuis l'écran d'accueil**, **en ligne** (Wi-Fi conseillé) : l'application télécharge tout ce qu'il lui faut pour fonctionner sans réseau (≈ 44 Mo : moteur d'import, rendu, banque de sons). Suivi dans **Paramètres → Stockage → Utilisation hors ligne** : attendre **« Prêt »** avant de partir en répétition.
-4. Importer les partitions avec le bouton **+** (application **Fichiers** : iCloud Drive, « Sur mon iPhone », pièces jointes enregistrées…).
-
-À savoir : l'application installée a **son propre stockage**, séparé de Safari (importer les partitions depuis l'application de l'écran d'accueil). « Ouvrir avec » / « Partager vers » et le verrouillage de l'orientation n'existent que dans l'application Android. Les nouvelles versions se téléchargent toutes seules ; un message **« Nouvelle version disponible — Recharger »** les applique.
-
-Sur un ordinateur ou un téléphone Android, Chrome et Edge proposent aussi d'**installer** l'application (icône dans la barre d'adresse ou menu « Installer l'application »).
-
-## Installer l'APK sur un téléphone
-
-**Le plus simple :** télécharger le fichier `pupitre-vX.Y.Z.apk` de la dernière version dans les [**Releases**](https://github.com/ArtiskOnGit/mscz_viewer/releases/latest), directement depuis le téléphone, puis l'ouvrir (autoriser l'installation d'applications depuis cette source).
-
-Les APK sont signés avec une **clé fixe** (secret `ANDROID_DEBUG_KEYSTORE_B64`, ADR-016) : une nouvelle version s'installe par-dessus la précédente sans perdre les partitions. Depuis la **v0.7.1** la signature est réellement fixe (empreinte `439dc7dd…`, affichée dans le journal de la CI) : en venant d'une version antérieure, il faut désinstaller **une dernière fois**. Ce sont encore des versions de test (signature « debug ») ; la signature de publication pour les stores viendra en phase 3.
-
-### Publier une nouvelle version
-
-```bash
-npm version 0.3.0 --no-git-tag-version   # met à jour package.json
-git commit -am "Release 0.3.0" && git tag v0.3.0 && git push && git push --tags
-```
-
-Le workflow `.github/workflows/release.yml` (déclenché par un tag `v*`) lance lint et tests, compile l'APK (versionName = tag, versionCode = numéro de build) et crée la release GitHub avec `pupitre-v0.3.0.apk` en pièce jointe. Le même tag publie l'application web sur GitHub Pages (`.github/workflows/pages.yml`, aussi lançable à la main depuis l'onglet Actions ; prérequis : Settings → Pages → Source « GitHub Actions »).
-
-### APK de développement
-
-À chaque push sur `main`, la CI (`.github/workflows/ci.yml`) lance lint, typecheck, tests et build web, puis produit aussi un APK (artefact `pupitre-debug-apk`, conservé 14 jours) : `gh run download --name pupitre-debug-apk`.
-
 ## Développement
 
 Prérequis : Node.js ≥ 22 (la CI utilise Node 24). Le SDK Android n'est **pas** nécessaire en local : l'APK est compilé par la CI (ADR-015). Pour compiler soi-même : JDK 21 + Android SDK (Android Studio), puis `npm run android`.
@@ -208,3 +200,16 @@ node e2e/pwa.mjs "$PWD" /tmp/shots          # application web : build, manifeste
 | `android/` | Projet Android généré par Capacitor (intent « Ouvrir avec ») |
 | `spikes/` | Code jetable de la phase 0 |
 | `test-scores/` | Partitions de test personnelles (**non versionnées**) |
+
+### Publier une nouvelle version
+
+```bash
+npm version 0.3.0 --no-git-tag-version   # met à jour package.json
+git commit -am "Release 0.3.0" && git tag v0.3.0 && git push && git push --tags
+```
+
+Le workflow `.github/workflows/release.yml` (déclenché par un tag `v*`) lance lint et tests, compile l'APK (versionName = tag, versionCode = numéro de build) et crée la release GitHub avec `pupitre-v0.3.0.apk` en pièce jointe. Le même tag publie l'application web sur GitHub Pages (`.github/workflows/pages.yml`, aussi lançable à la main depuis l'onglet Actions ; prérequis : Settings → Pages → Source « GitHub Actions »).
+
+### APK de développement
+
+À chaque push sur `main`, la CI (`.github/workflows/ci.yml`) lance lint, typecheck, tests et build web, puis produit aussi un APK (artefact `pupitre-debug-apk`, conservé 14 jours) : `gh run download --name pupitre-debug-apk`.
