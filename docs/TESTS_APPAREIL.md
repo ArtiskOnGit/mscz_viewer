@@ -113,3 +113,10 @@ Installation : README, « Installer sur iPhone ». Les tests automatiques passen
 4. **Décompte** : au tempo du morceau (« 1 2 3 4 | 1 2 3 », puis la levée) ; métronome activé : un clic sur la levée (4e temps), puis les temps de la mesure 1 avec la musique ; à 50 % et 150 %.
 5. Pause au milieu d'un glissando puis reprise ou « aller à » : rien ne reste désaccordé ni tenu.
 6. Les autres partitions (medley, Toccata, Motorcrypt) sonnent comme avant.
+
+## « Ouvrir avec » absent sur Android 16 (2026-12-01, v0.12.1)
+
+- **Signalement** : sur un téléphone Android 16, Pupitre n'apparaît pas dans « Ouvrir avec » pour un `.mscz`.
+- **Cause probable** : le `.mscz` n'a pas de type MIME officiel ; chaque application en invente un (`application/octet-stream`, `application/zip`, `application/x-zip-compressed`, `application/vnd.musescore`…). Les filtres d'intent ne listaient que quelques types, et Android ne peut pas filtrer une URI `content://` par extension. (Autre cause possible : la version web/PWA installée depuis Chrome ne peut pas s'enregistrer pour ouvrir des fichiers — seule l'APK le peut.)
+- **Correctif** : les filtres `VIEW`, `SEND` et `SEND_MULTIPLE` acceptent désormais `application/*` et `text/xml`. Pupitre apparaît donc aussi pour d'autres documents (PDF, ZIP…) ; un fichier qui n'est pas une partition est refusé à l'import avec le message « type de fichier non pris en charge ».
+- **À revérifier** : « Ouvrir avec » sur un `.mscz` depuis Fichiers de Google, le gestionnaire du constructeur, Gmail, WhatsApp et Drive ; « Partager » vers Pupitre ; un PDF ouvert par erreur avec Pupitre affiche le message d'erreur.
