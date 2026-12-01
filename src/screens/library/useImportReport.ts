@@ -13,7 +13,10 @@ export function useImportReport(): (report: ImportReport) => void {
       report.duplicates.length && t('import.result.duplicates', { count: report.duplicates.length }),
       report.failed.length && t('import.result.failed', { count: report.failed.length }),
     ].filter(Boolean);
-    const errors = report.failed.map((f) => t(`import.errors.${f.code}`, { name: f.name }));
+    // Files received from another app also show what was received (name, type, size…), to diagnose device reports.
+    const errors = report.failed.map((f) =>
+      [t(`import.errors.${f.code}`, { name: f.name }), f.details && t('import.errors.details', { details: f.details })].filter(Boolean).join('\n'),
+    );
     if (errors.length) {
       void presentAlert({ header: parts.join(' · '), message: errors.join('\n\n'), buttons: [t('common:actions.ok')] });
     } else if (parts.length) {

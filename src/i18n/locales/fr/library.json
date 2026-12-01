@@ -16,8 +16,11 @@
       "failed_other": "{{count}} n’ont pas pu être importées"
     },
     "errors": {
-      "unsupportedFormat": "{{name}} : type de fichier non pris en charge. Utilisez .mscz, .mscx, .mxl ou .musicxml.",
+      "unsupportedFormat": "{{name}} : type de fichier non pris en charge, son contenu n’est pas reconnu comme une partition MuseScore ou MusicXML. Utilisez .mscz, .mscx, .mxl ou .musicxml.",
       "emptyFile": "{{name}} est vide.",
+      "readFailed": "{{name}} n’a pas pu être lu depuis l’autre application. Essayez plutôt de le partager vers Pupitre (Partager → Pupitre), ou utilisez le bouton Importer.",
+      "fileTooLarge": "{{name}} est trop volumineux (plus de 50 Mo) pour être une partition.",
+      "details": "Détails : {{details}}",
       "engineFailed": "{{name}} n’a pas pu être lu. S’il vient d’une version récente de MuseScore, exportez-le en MusicXML (.mxl) et importez ce fichier.",
       "invalidMusicXml": "{{name}} ne contient aucune partie.",
       "unknown": "{{name}} n’a pas pu être importé."

@@ -1,14 +1,22 @@
 import { create } from 'zustand';
 import type { Folder, FolderColor, FolderId, Score, ScoreId } from '../core/model/types';
 import { libraryRepository, viewStateRepository } from '../core/services';
-import { IMPORTER_VERSION, ImportError, importScore, reimportScore, type ImportInput } from '../core/import/importScore';
+import { IMPORTER_VERSION, ImportError, importScore, receivedDetails, reimportScore, type ImportInput } from '../core/import/importScore';
+import type { ReadFailureCode } from '../core/import/openWith';
 import { webMscoreEngine } from '../core/import/webmscoreEngine';
 import { useSetlists } from './setlistStore';
+
+export interface ImportFailure {
+  name: string;
+  code: ImportError['code'] | ReadFailureCode | 'unknown';
+  /** Technical details of a file received from another app (name, type, size…), to diagnose device reports. */
+  details?: string;
+}
 
 export interface ImportReport {
   imported: Score[];
   duplicates: Score[];
-  failed: { name: string; code: ImportError['code'] | 'unknown' }[];
+  failed: ImportFailure[];
 }
 
 interface LibraryState {
@@ -79,7 +87,8 @@ export const useLibrary = create<LibraryState>((set, get) => ({
           else report.duplicates.push(outcome.existing);
         } catch (e) {
           console.error('import failed', input.name, e);
-          report.failed.push({ name: input.name, code: e instanceof ImportError ? e.code : 'unknown' });
+          const details = input.received && receivedDetails(input.received, input.bytes);
+          report.failed.push({ name: input.name, code: e instanceof ImportError ? e.code : 'unknown', ...(details ? { details } : {}) });
         }
       }
     } finally {

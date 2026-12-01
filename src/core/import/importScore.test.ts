@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { zipSync, strToU8 } from 'fflate';
-import { IMPORTER_VERSION, ImportError, importScore, reimportScore } from './importScore';
+import { IMPORTER_VERSION, ImportError, importScore, receivedDetails, reimportScore } from './importScore';
 import type { ScoreEngine } from './scoreEngine';
 import { LibraryRepository } from '../storage/libraryRepository';
 import { MemoryFileStore } from '../storage/fileStore';
@@ -70,6 +70,13 @@ describe('importScore', () => {
     expect(outcome.status === 'imported' && outcome.score.title).toBe('unity transposé');
   });
 
+  it('imports a file opened from another app under an opaque id ("Open with", MediaStore URI) with its extension added', async () => {
+    const { fs, deps } = setup(fakeEngine({ title: '' }));
+    const outcome = await importScore({ name: '1000009384', bytes: msczBytes(), mimeType: 'application/octet-stream' }, deps);
+    expect(outcome.status === 'imported' && outcome.score).toMatchObject({ sourceFormat: 'mscz', sourceFileName: '1000009384.mscz', title: '1000009384' });
+    expect(fs.files.has('scores/id-1/original.mscz')).toBe(true);
+  });
+
   it('imports into a folder; a duplicate stays in its folder', async () => {
     const { repo, deps } = setup();
     const folder = await repo.createFolder('Brass');
@@ -93,6 +100,12 @@ describe('importScore', () => {
     const { deps } = setup();
     await expect(importScore({ name: 'notes.pdf', bytes: new Uint8Array([1, 2, 3]) }, deps)).rejects.toMatchObject({ code: 'unsupportedFormat' });
     await expect(importScore({ name: 'empty.mscz', bytes: new Uint8Array() }, deps)).rejects.toBeInstanceOf(ImportError);
+  });
+
+  it('summarises a received file for error messages', () => {
+    const received = { via: 'openWith', name: '1000009384', mimeType: 'text/html', reader: 'fetch (native: NOT_FOUND)', source: 'media' } as const;
+    expect(receivedDetails(received, strToU8('<!doctype html>'))).toBe('“1000009384” · text/html · 15 B · [3C 21 64 6F] · fetch (native: NOT_FOUND) · media');
+    expect(receivedDetails({ via: 'share', name: 'x' })).toBe('“x” · no type');
   });
 
   it('wraps engine failures', async () => {

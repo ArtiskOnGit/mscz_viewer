@@ -16,8 +16,11 @@
       "failed_other": "{{count}} could not be imported"
     },
     "errors": {
-      "unsupportedFormat": "{{name}}: unsupported file type. Use .mscz, .mscx, .mxl or .musicxml.",
+      "unsupportedFormat": "{{name}}: unsupported file type, its content is not recognised as a MuseScore or MusicXML score. Use .mscz, .mscx, .mxl or .musicxml.",
       "emptyFile": "{{name}} is empty.",
+      "readFailed": "{{name}} could not be read from the other app. Try sharing it to Pupitre instead (Share → Pupitre), or use the Import button.",
+      "fileTooLarge": "{{name}} is too large (over 50 MB) to be a score.",
+      "details": "Details: {{details}}",
       "engineFailed": "{{name}} could not be read. If it comes from a recent MuseScore version, export it as MusicXML (.mxl) and import that file.",
       "invalidMusicXml": "{{name}} contains no part.",
       "unknown": "{{name}} could not be imported."

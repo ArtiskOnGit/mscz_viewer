@@ -31,7 +31,10 @@ export function ExternalImports() {
         else reportImport(report);
       });
     const offRestored = onRestoredPick((inputs) => void importFiles(inputs).then(reportImport));
-    const offOpen = onOpenWith((input) => importAndOpen([input]));
+    const offOpen = onOpenWith(
+      (input) => importAndOpen([input]),
+      (failure) => reportImport({ imported: [], duplicates: [], failed: [failure] }),
+    );
     const offShare = onShareReceived(importAndOpen);
     return () => {
       offRestored();

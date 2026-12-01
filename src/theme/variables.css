@@ -124,3 +124,8 @@ ion-button.item-more {
   white-space: nowrap;
   border: 0;
 }
+
+/* Alert messages keep their line breaks (import report: one paragraph per file, then its details). */
+ion-alert .alert-message {
+  white-space: pre-line;
+}

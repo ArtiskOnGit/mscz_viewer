@@ -3,7 +3,7 @@ import type { Part, Score } from '../model/types';
 import type { LibraryRepository } from '../storage/libraryRepository';
 import type { XmlEnv } from '../musicxml/filterParts';
 import { readMeasureFills, readTimeSignatures, timelineFromWebMscore } from '../timeline/timeline';
-import { detectFormat, extensionOf, extractMsczThumbnail, sha256Hex, type ImportFormat } from './formats';
+import { detectFormat, extensionOf, extractMsczThumbnail, sha256Hex, withFormatExtension, type ImportFormat } from './formats';
 import type { EngineResult, ScoreEngine } from './scoreEngine';
 import { unhideParts } from './unhideParts';
 import { parseMidi } from '../audio/midiFile';
@@ -23,6 +23,38 @@ export const IMPORTER_VERSION = 5;
 export interface ImportInput {
   name: string;
   bytes: Uint8Array;
+  /** MIME type given by the app the file comes from ("Open with", "Share to"): a hint for detectFormat. */
+  mimeType?: string;
+  /** How the file was received ("Open with"): shown in the error message to diagnose device reports. */
+  received?: ReceivedFile;
+}
+
+/** A file received from another app, as it was received. */
+export interface ReceivedFile {
+  /** "openWith" or "share". */
+  via: 'openWith' | 'share';
+  /** Name as given by the other app (or taken from the URL). */
+  name: string;
+  mimeType?: string;
+  /** Which reader got the bytes ("native", "filesystem", "fetch"), or the reasons why none could. */
+  reader?: string;
+  /** content:// provider ("media", "com.sec.android.app.myfiles.FileProvider"…) or URL scheme. */
+  source?: string;
+}
+
+/** One-line technical summary of a received file, for error messages: name, type, size, first bytes, reader. */
+export function receivedDetails(received: ReceivedFile, bytes?: Uint8Array): string {
+  const head = bytes?.length ? Array.from(bytes.subarray(0, 4), (b) => b.toString(16).padStart(2, '0').toUpperCase()).join(' ') : undefined;
+  return [
+    `“${received.name}”`,
+    received.mimeType || 'no type',
+    bytes && `${bytes.length} B`,
+    head && `[${head}]`,
+    received.reader,
+    received.source,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 }
 
 export type ImportErrorCode = 'unsupportedFormat' | 'emptyFile' | 'engineFailed' | 'invalidMusicXml';
@@ -57,23 +89,25 @@ const meaningful = (s?: string) => (s && !PLACEHOLDERS.has(s.trim().toLowerCase(
 export async function importScore(input: ImportInput, deps: ImportDeps): Promise<ImportOutcome> {
   const { repo } = deps;
   if (input.bytes.length === 0) throw new ImportError('emptyFile', `${input.name} is empty`);
-  const format = detectFormat(input.name, input.bytes);
+  const format = detectFormat(input.name, input.bytes, input.mimeType);
   if (!format) throw new ImportError('unsupportedFormat', `${input.name}: unsupported format`);
+  // Names given by other apps may be opaque ids ("1000009384"): store the file under a name with its format's extension.
+  const name = withFormatExtension(input.name, format);
 
   const sourceHash = await sha256Hex(input.bytes);
   const existing = await repo.findByHash(sourceHash);
   if (existing) return { status: 'duplicate', existing };
 
   const id = deps.newId?.() ?? crypto.randomUUID();
-  const converted = await convert(input, format, deps);
-  const title = converted.title ?? prettyFileName(input.name);
+  const converted = await convert({ ...input, name }, format, deps);
+  const title = converted.title ?? prettyFileName(name);
   const score: Score = {
     ...converted.fields,
     id,
     title,
     originalTitle: title,
     sourceFormat: format,
-    sourceFileName: input.name,
+    sourceFileName: name,
     sourceHash,
     importedAt: (deps.now?.() ?? new Date()).toISOString(),
     tags: [],
@@ -81,7 +115,7 @@ export async function importScore(input: ImportInput, deps: ImportDeps): Promise
   };
 
   await repo.add(score, {
-    original: { bytes: input.bytes, ext: extensionOf(input.name) || format },
+    original: { bytes: input.bytes, ext: extensionOf(name) || format },
     musicXml: converted.musicXml,
     timeline: converted.timeline,
     midi: converted.midi,
